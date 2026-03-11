@@ -5,6 +5,7 @@ package com.example.guisolitario.solitaire;
 
 import com.example.guisolitario.DeckOfCards.CartaInglesa;
 import com.example.guisolitario.DeckOfCards.Palo;
+import com.example.guisolitario.Pila;
 
 import java.util.ArrayList;
 
@@ -17,17 +18,18 @@ import java.util.ArrayList;
  */
 public class FoundationDeck {
     Palo palo;
-    ArrayList<CartaInglesa> cartas = new ArrayList<>();
-
+    //ArrayList<CartaInglesa> cartas = new ArrayList<>();
+    Pila<CartaInglesa> cartas = new Pila<>();
     public FoundationDeck(Palo palo) {
         this.palo = palo;
     }
 
     public FoundationDeck(CartaInglesa carta) {
         palo = carta.getPalo();
+
         // solo agrega la carta si es un A
         if (carta.getValorBajo() == 1) {
-            cartas.add(carta);
+            cartas.push(carta);
         }
     }
 
@@ -41,51 +43,51 @@ public class FoundationDeck {
      */
     public boolean agregarCarta(CartaInglesa carta) {
         boolean agregado = false;
+
         if (carta.tieneElMismoPalo(palo)) {
-            if (cartas.isEmpty()) {
+
+            if (cartas.pilaVacia()) {
+
                 if (carta.getValorBajo() == 1) {
-                    // si no hay cartas entonces la carta debe ser un A
-                    cartas.add(carta);
+                    cartas.push(carta);
                     agregado = true;
                 }
+
             } else {
-                // si hay cartas entonces debe haber secuencia
-                CartaInglesa ultimaCarta = cartas.getLast();
+
+                CartaInglesa ultimaCarta = cartas.peek();
+
                 if (ultimaCarta.getValorBajo() + 1 == carta.getValorBajo()) {
-                    // agregar la carta si el la siguiente a la última
-                    cartas.add(carta);
+                    cartas.push(carta);
                     agregado = true;
                 }
             }
         }
+
         return agregado;
     }
-
     /**
      * Remover la última carta del montículo.
      *
      * @return la carta que removió, null si estaba vacio
      */
     CartaInglesa removerUltimaCarta() {
-        CartaInglesa ultimaCarta = null;
-        if (!cartas.isEmpty()) {
-            ultimaCarta = cartas.getLast();
-            cartas.remove(ultimaCarta);
+
+        if (!cartas.pilaVacia()) {
+            return cartas.pop();
         }
-        return ultimaCarta;
+
+        return null;
     }
 
     @Override
     public String toString() {
-        StringBuilder builder = new StringBuilder();
-        if (cartas.isEmpty()) {
-            builder.append("---");
-        } else {
-            for (CartaInglesa carta : cartas) {
-                builder.append(carta.toString());
-            }
+
+        if (cartas.pilaVacia()) {
+            return "---";
         }
-        return builder.toString();
+
+        return cartas.peek().toString();
     }
 
     /**
@@ -93,7 +95,7 @@ public class FoundationDeck {
      * @return true hay al menos una carta, false no hay cartas
      */
     public boolean estaVacio() {
-        return cartas.isEmpty();
+        return cartas.pilaVacia();
     }
 
     /**
@@ -101,10 +103,9 @@ public class FoundationDeck {
      * @return última carta, null si no hay cartas
      */
     public CartaInglesa getUltimaCarta() {
-        CartaInglesa ultimaCarta = null;
-        if (!cartas.isEmpty()) {
-            ultimaCarta = cartas.getLast();
+        if (!cartas.pilaVacia()) {
+            return cartas.peek();
         }
-        return ultimaCarta;
+        return null;
     }
 }

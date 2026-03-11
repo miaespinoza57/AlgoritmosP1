@@ -3,6 +3,7 @@ package com.example.guisolitario.solitaire;
 
 import com.example.guisolitario.DeckOfCards.CartaInglesa;
 import com.example.guisolitario.DeckOfCards.Mazo;
+import com.example.guisolitario.Pila;
 
 import java.util.ArrayList;
 //import DeckOfCards.CartaInglesa;
@@ -12,12 +13,17 @@ import java.util.ArrayList;
  * @version 2025
  */
 public class DrawPile {
-    private ArrayList<CartaInglesa> cartas;
+   // private ArrayList<CartaInglesa> cartas;
+   private Pila<CartaInglesa> cartas;
     private int cuantasCartasSeEntregan = 3;
 
     public DrawPile() {
-        Mazo mazo= new Mazo();
-        cartas = mazo.getCartas();
+        cartas = new Pila<>();
+        Mazo mazo = new Mazo();
+        ArrayList<CartaInglesa> lista = mazo.getCartas();
+        for (CartaInglesa c : lista) {
+            cartas.push(c);
+        }
         setCuantasCartasSeEntregan(3);
     }
 
@@ -43,14 +49,17 @@ public class DrawPile {
      * de una partida para cargar las cartas de los tableaus.
      * Si se tratan de remover más cartas de las que hay,
      * se provocará un error.
+     *
      * @param cantidad de cartas que se quieren a retirar
      * @return cartas retiradas
      */
-    public ArrayList<CartaInglesa> getCartas(int cantidad) {
-        ArrayList<CartaInglesa> retiradas = new ArrayList<>();
+    public Pila<CartaInglesa> getCartas(int cantidad) {
+        Pila<CartaInglesa> retiradas = new Pila<>();
+
         for (int i = 0; i < cantidad; i++) {
-            retiradas.add(cartas.remove(0));
+            retiradas.push(cartas.pop());
         }
+
         return retiradas;
     }
 
@@ -58,16 +67,30 @@ public class DrawPile {
      * Retira y entrega las cartas del monton. La cantidad que retira
      * depende de cuántas cartas quedan en el montón y serán hasta el máximo
      * que se configuró inicialmente.
+     *
      * @return Cartas retiradas.
      */
-    public ArrayList<CartaInglesa> retirarCartas() {
-        ArrayList<CartaInglesa> retiradas = new ArrayList<>();
-        int maximoARetirar = cartas.size() < cuantasCartasSeEntregan ? cartas.size() : cuantasCartasSeEntregan;
+//    public ArrayList<CartaInglesa> retirarCartas() {
+//        ArrayList<CartaInglesa> retiradas = new ArrayList<>();
+//        int maximoARetirar = cartas.size() < cuantasCartasSeEntregan ? cartas.size() : cuantasCartasSeEntregan;
+//
+//        for (int i = 0; i < maximoARetirar; i++) {
+//            CartaInglesa retirada = cartas.remove(0);
+//            retirada.makeFaceUp();
+//            retiradas.add(retirada);
+//        }
+//        return retiradas;
+//    }
+    public Pila<CartaInglesa> retirarCartas() {
 
-        for (int i = 0; i < maximoARetirar; i++) {
-            CartaInglesa retirada = cartas.remove(0);
+        Pila<CartaInglesa> retiradas = new Pila<>();
+        int contador = 0;
+        while (!cartas.pilaVacia() && contador < cuantasCartasSeEntregan) {
+
+            CartaInglesa retirada = cartas.pop();
             retirada.makeFaceUp();
-            retiradas.add(retirada);
+            retiradas.push(retirada);
+            contador++;
         }
         return retiradas;
     }
@@ -77,31 +100,35 @@ public class DrawPile {
      * @return true si hay cartas, false si no.
      */
     public boolean hayCartas() {
-        return cartas.size() > 0;
+        return !cartas.pilaVacia();
     }
-
     public CartaInglesa verCarta() {
-        CartaInglesa regresar = null;
-        if (!cartas.isEmpty()) {
-            regresar = cartas.getLast();
+
+        if (!cartas.pilaVacia()) {
+            return cartas.peek();
         }
-        return regresar;
+
+        return null;
     }
     /**
      * Agrega las cartas recibidas al monton y las voltea
      * para que no se vean las caras.
      * @param cartasAgregar cartas que se agregan
      */
-    public void recargar(ArrayList<CartaInglesa> cartasAgregar) {
-        cartas = cartasAgregar;
-        for (CartaInglesa aCarta : cartas) {
-            aCarta.makeFaceDown();
+    public void recargar(Pila<CartaInglesa> cartasAgregar) {
+
+        while (!cartasAgregar.pilaVacia()) {
+
+            CartaInglesa c = cartasAgregar.pop();
+            c.makeFaceDown();
+
+            cartas.push(c);
         }
     }
 
     @Override
     public String toString() {
-        if (cartas.isEmpty()) {
+        if (cartas.pilaVacia()) {
             return "-E-";
         }
         return "@";

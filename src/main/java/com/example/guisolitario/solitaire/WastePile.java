@@ -1,8 +1,7 @@
 package com.example.guisolitario.solitaire;
 
-//import DeckOfCards.CartaInglesa;
-
 import com.example.guisolitario.DeckOfCards.CartaInglesa;
+import com.example.guisolitario.Pila;
 
 import java.util.ArrayList;
 /**
@@ -13,22 +12,27 @@ import java.util.ArrayList;
  * @version (2025-2)
  */
 public class WastePile {
-    private ArrayList<CartaInglesa> cartas;
-
+    //private ArrayList<CartaInglesa> cartas;
+private Pila<CartaInglesa> cartas;
     public WastePile() {
-        cartas = new ArrayList<>();
+        cartas = new Pila<>();
     }
 
-    public void addCartas(ArrayList<CartaInglesa> nuevas) {
-        cartas.addAll(nuevas);
-    }
+    public void addCartas(Pila<CartaInglesa> nuevas){
 
-    public ArrayList<CartaInglesa> emptyPile() {
-        ArrayList<CartaInglesa> pile = new ArrayList<>();
-        if (!cartas.isEmpty()) {
-            pile.addAll(cartas);
-            cartas = new ArrayList<>();
+        while(!nuevas.pilaVacia()){
+            cartas.push(nuevas.pop());
         }
+
+    }
+
+    public Pila<CartaInglesa> emptyPile(){
+        Pila<CartaInglesa> pile = new Pila<>();
+
+        while (!cartas.pilaVacia()) {
+            pile.push(cartas.pop());
+        }
+
         return pile;
     }
 
@@ -38,34 +42,24 @@ public class WastePile {
      * @return Carta que está encima. Si está vacía, es null.
      */
     public CartaInglesa verCarta() {
-        CartaInglesa regresar = null;
-        if (!cartas.isEmpty()) {
-            regresar = cartas.getLast();
-        }
-        return regresar;
+        return cartas.peek();
     }
     public CartaInglesa getCarta() {
-        CartaInglesa regresar = null;
-        if (!cartas.isEmpty()) {
-            regresar = cartas.removeLast();
-        }
-        return regresar;
+        return cartas.pop();
     }
 
     @Override
     public String toString() {
-        StringBuilder stb = new StringBuilder();
-        if (cartas.isEmpty()) {
-            stb.append("---");
-        } else {
-            CartaInglesa regresar = cartas.getLast();
-            regresar.makeFaceUp();
-            stb.append(regresar.toString());
+        if (cartas.pilaVacia()) {
+            return "---";
         }
-        return stb.toString();
+
+        CartaInglesa regresar = cartas.peek();
+        regresar.makeFaceUp();
+        return regresar.toString();
     }
 
     public boolean hayCartas() {
-        return !cartas.isEmpty();
+        return !cartas.pilaVacia();
     }
 }

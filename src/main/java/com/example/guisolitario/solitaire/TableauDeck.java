@@ -3,6 +3,7 @@ package com.example.guisolitario.solitaire;
 //import DeckOfCards.CartaInglesa;
 
 import com.example.guisolitario.DeckOfCards.CartaInglesa;
+import com.example.guisolitario.Pila;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -20,12 +21,15 @@ public class TableauDeck {
     /**
      * Carga las cartas iniciales y voltea la última.
      *
-     * @param cartas iniciales
+     * @param
      */
-    public void inicializar(ArrayList<CartaInglesa> cartas) {
-        this.cartas = cartas;
+    public void inicializar(Pila<CartaInglesa> pila) {
+
+        while(!pila.pilaVacia()){
+            cartas.add(pila.pop());
+        }
         // voltear la última carta recibida
-        CartaInglesa ultima = cartas.getLast();
+        CartaInglesa ultima = cartas.get(cartas.size() - 1);
         ultima.makeFaceUp();
     }
 
@@ -90,7 +94,7 @@ public class TableauDeck {
     CartaInglesa verUltimaCarta() {
         CartaInglesa ultimaCarta = null;
         if (!cartas.isEmpty()) {
-            ultimaCarta = cartas.getLast();
+            ultimaCarta = cartas.get(cartas.size() - 1);
         }
         return ultimaCarta;
     }
@@ -103,11 +107,11 @@ public class TableauDeck {
     CartaInglesa removerUltimaCarta() {
         CartaInglesa ultimaCarta = null;
         if (!cartas.isEmpty()) {
-            ultimaCarta = cartas.getLast();
+            ultimaCarta = cartas.get(cartas.size() - 1);
             cartas.remove(ultimaCarta);
             if (!cartas.isEmpty()) {
                 // voltea la siguiente carta del tableau
-                cartas.getLast().makeFaceUp();
+                cartas.get(cartas.size() - 1).makeFaceUp();
             }
         }
         return ultimaCarta;
@@ -137,7 +141,7 @@ public class TableauDeck {
         boolean resultado = false;
 
         if (!cartasRecibidas.isEmpty()) {
-            CartaInglesa primera = cartasRecibidas.getFirst();
+            CartaInglesa primera = cartasRecibidas.get(0);
             // si la primera carta del bloque recibido se puede agregar al tableau actual
             if (sePuedeAgregarCarta(primera)) {
                 // se agrega todo el bloque
@@ -166,7 +170,7 @@ public class TableauDeck {
     public boolean sePuedeAgregarCarta(CartaInglesa cartaInicialDePrueba) {
         boolean resultado = false;
         if (!cartas.isEmpty()) {
-            CartaInglesa ultima = cartas.getLast();
+            CartaInglesa ultima = cartas.get(cartas.size() - 1);
             if (!ultima.getColor().equals(cartaInicialDePrueba.getColor())) {
                 if (ultima.getValor() == cartaInicialDePrueba.getValor() + 1) {
                     resultado = true;
@@ -188,7 +192,7 @@ public class TableauDeck {
     public CartaInglesa getUltimaCarta() {
         CartaInglesa ultimaCarta = null;
         if (!cartas.isEmpty()) {
-            ultimaCarta = cartas.getLast();
+            ultimaCarta = cartas.get(cartas.size() - 1);
         }
         return ultimaCarta;
     }

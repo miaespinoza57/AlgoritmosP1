@@ -5,6 +5,7 @@ package com.example.guisolitario.solitaire;
 
 import com.example.guisolitario.DeckOfCards.CartaInglesa;
 import com.example.guisolitario.DeckOfCards.Palo;
+import com.example.guisolitario.Pila;
 
 import java.util.ArrayList;
 /**
@@ -23,6 +24,7 @@ public class SolitaireGame {
     public SolitaireGame() {
         drawPile = new DrawPile();
         wastePile = new WastePile();
+
         createTableaux();
         createFoundations();
         wastePile.addCartas(drawPile.retirarCartas());
@@ -30,9 +32,9 @@ public class SolitaireGame {
 
     /**
      * Move cards from Waste pile to Draw Pile.
-     */
+     */   //del WastePile emptypile necesita modificar
     public void reloadDrawPile() {
-        ArrayList<CartaInglesa> cards = wastePile.emptyPile();
+        Pila<CartaInglesa> cards = wastePile.emptyPile();
         drawPile.recargar(cards);
     }
 
@@ -40,7 +42,7 @@ public class SolitaireGame {
      * Move cards from Draw pile to Waste Pile.
      */
     public void drawCards() {
-        ArrayList<CartaInglesa> cards = drawPile.retirarCartas();
+        Pila<CartaInglesa> cards = drawPile.retirarCartas();
         wastePile.addCartas(cards);
     }
 
