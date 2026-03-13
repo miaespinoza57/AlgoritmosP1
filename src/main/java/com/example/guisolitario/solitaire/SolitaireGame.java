@@ -5,6 +5,7 @@ package com.example.guisolitario.solitaire;
 
 import com.example.guisolitario.DeckOfCards.CartaInglesa;
 import com.example.guisolitario.DeckOfCards.Palo;
+import com.example.guisolitario.Mov;
 import com.example.guisolitario.Pila;
 
 import java.util.ArrayList;
@@ -21,6 +22,7 @@ public class SolitaireGame {
     DrawPile drawPile;
     WastePile wastePile;
 
+    Pila<Mov> historial = new Pila<>();
     public SolitaireGame() {
         drawPile = new DrawPile();
         wastePile = new WastePile();
@@ -56,6 +58,11 @@ public class SolitaireGame {
         boolean movimientoRealizado = false;
         TableauDeck destino = tableau.get(tableauDestino - 1);
         if (moveWasteToTableau(destino)) {
+            // Registrar el movimiento en el historial
+            CartaInglesa carta = destino.verUltimaCarta(); // la carta que se acaba de mover
+            ArrayList<CartaInglesa> lista = new ArrayList<>();
+            lista.add(carta);
+            historial.push(new Mov("WASTE_TO_TABLEAU", 0, tableauDestino, lista));
             movimientoRealizado = true;
             System.out.println("Intentando mover del waste al tableau " + tableauDestino + ": " + movimientoRealizado);
         }
@@ -95,16 +102,16 @@ public class SolitaireGame {
                         // Voltear la carta que se destapa en el Tableau
                         fuente.verUltimaCarta().makeFaceUp();
                     }
+                    // Registrar el movimiento en el historial
+                    historial.push(new Mov("TABLEAU_TO_TABLEAU", tableauFuente, tableauDestino, new ArrayList<>(cartas)));
                     movimientoRealizado = true;
                 }
             }
 
         }
 
-
         return movimientoRealizado;
     }
-
 
     /**
      * Tomar la carta de Tableau y colocarla en el Foundation.
@@ -122,8 +129,16 @@ public class SolitaireGame {
             if (!fuente.isEmpty()) {
                 fuente.verUltimaCarta().makeFaceUp();
             }
+            // Registrar el movimiento en el historial
+            ArrayList<CartaInglesa> lista = new ArrayList<>();
+            lista.add(carta);
+            historial.push(new Mov("TABLEAU_TO_FOUNDATION", numero, carta.getPalo().ordinal(), lista));
         } else {
             // regresar la carta al tableau porque no se puede hacer el movimiento
+            // Antes de regresarla, debemos tapar la carta que se destapó al remover (si existe)
+            if (!fuente.isEmpty()) {
+                fuente.verUltimaCarta().makeFaceDown();
+            }
             fuente.agregarCarta(carta);
         }
         return movimientoRealizado;
@@ -159,6 +174,10 @@ public class SolitaireGame {
         if (moveCartaToFoundation(carta)) {
             // si es movimiento válido, elimina la carta de la pila
             carta = wastePile.getCarta();
+            // Registrar el movimiento en el historial
+            ArrayList<CartaInglesa> lista = new ArrayList<>();
+            lista.add(carta);
+            historial.push(new Mov("WASTE_TO_FOUNDATION", 0, carta.getPalo().ordinal(), lista));
             movimientoRealizado = true;
         }
         return movimientoRealizado;
@@ -242,6 +261,68 @@ public class SolitaireGame {
     public ArrayList<FoundationDeck> getFoundations() {
         return foundation;
     }
+
+    /**
+     * Deshace el último movimiento realizado.
+     */
+    public void undo() {
+        if (historial.pilaVacia()) {
+            System.out.println("No hay movimientos para deshacer");
+            return;
+        }
+
+        Mov mov = historial.pop();
+
+        switch (mov.tipo) {
+            case "WASTE_TO_TABLEAU":
+                // La carta está en el tableau destino (última)
+                TableauDeck tabDest = tableau.get(mov.destino - 1);
+                CartaInglesa carta = tabDest.removerUltimaCarta();
+                // Devolverla al waste
+                Pila<CartaInglesa> pilaTemp = new Pila<>();
+                pilaTemp.push(carta);
+                wastePile.addCartas(pilaTemp);
+                break;
+
+            case "TABLEAU_TO_TABLEAU":
+
+            TableauDeck origen = tableau.get(mov.origen - 1);
+            TableauDeck destino = tableau.get(mov.destino - 1);
+
+            for (int i = 0; i < mov.cartas.size(); i++) {
+                destino.removerUltimaCarta();
+            }
+
+            if (!origen.isEmpty()) {
+                origen.verUltimaCarta().makeFaceDown();
+            }
+
+            origen.getCards().addAll(mov.cartas);
+
+            break;
+
+            case "TABLEAU_TO_FOUNDATION":
+                int indiceFoundation = mov.destino; // en este tipo, destino es el ordinal del palo
+                FoundationDeck f = foundation.get(indiceFoundation);
+                CartaInglesa cartaF = f.removerUltimaCarta();
+                TableauDeck tabOrigen = tableau.get(mov.origen - 1);
+
+                tabOrigen.agregarCarta(cartaF);
+                break;
+
+            case "WASTE_TO_FOUNDATION":
+                int idxF = mov.destino;
+                FoundationDeck f2 = foundation.get(idxF);
+                CartaInglesa cartaW = f2.removerUltimaCarta();
+                // Devolverla al waste
+                Pila<CartaInglesa> tempW = new Pila<>();
+                tempW.push(cartaW);
+                wastePile.addCartas(tempW);
+                break;
+        }
+        System.out.println("Undo ejecutado: " + mov.tipo);
+    }
+
     @Override
     public String toString() {
         StringBuilder str = new StringBuilder();
@@ -267,6 +348,4 @@ public class SolitaireGame {
         str.append(drawPile);
         return str.toString();
     }
-
-
 }

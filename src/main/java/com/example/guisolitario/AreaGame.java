@@ -49,7 +49,27 @@ public class AreaGame extends Pane {
         ImageView backView = new ImageView(back);
         backView.setFitWidth(100);
         backView.setPreserveRatio(true);
+// boton undo (regresa)
+        Image undo = new Image(getClass().getResource(
+                "/com/example/guisolitario/imagenes/regresa.png").toExternalForm());
 
+        ImageView undoView = new ImageView(undo);
+        undoView.setFitWidth(100);
+        undoView.setPreserveRatio(true);
+
+        Button btnRegresa = new Button();
+        btnRegresa.setGraphic(undoView);
+        btnRegresa.setStyle("-fx-background-color: transparent;");
+        btnRegresa.setLayoutX(140);   // posición
+        btnRegresa.setLayoutY(20);
+
+        btnRegresa.setOnAction(e -> {
+            game.undo();
+            limpiarSeleccion();
+            actualizarVista();
+        });
+
+        this.getChildren().add(btnRegresa);
         Button backButton = new Button();
         backButton.setGraphic(backView);
         backButton.setStyle("-fx-background-color: transparent;");

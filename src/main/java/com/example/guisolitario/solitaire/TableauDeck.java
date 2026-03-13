@@ -41,16 +41,23 @@ public class TableauDeck {
      */
     public ArrayList<CartaInglesa> removeStartingAt(int value) {
         ArrayList<CartaInglesa> removed = new ArrayList<>();
-        Iterator<CartaInglesa> iterator = cartas.iterator();
-        while (iterator.hasNext()) {
-            CartaInglesa next = iterator.next();
-            if (next.isFaceup()) {
-                if (next.getValor() <= value) {
-                    removed.add(next);
-                    iterator.remove();
-                }
+
+        int index = -1;
+
+        for (int i = 0; i < cartas.size(); i++) {
+            CartaInglesa c = cartas.get(i);
+            if (c.isFaceup() && c.getValor() == value) {
+                index = i;
+                break;
             }
         }
+
+        if (index != -1) {
+            while (index < cartas.size()) {
+                removed.add(cartas.remove(index));
+            }
+        }
+
         return removed;
     }
 
